@@ -1,0 +1,47 @@
+h2. Value Klassen
+
+h3. Loginklassen
+
+Diese Klassen sind für das Formular zum einloggen gedacht. Dabei sollte im CommunityAddOn der Artikel mit diesem Formular als Loginartikel definiert sein - Nur dann werden die Fehlermeldungen richtig angezeigt. Die "com_auth_form_info" ist genau diese Fehlermeldungen zuständig. Die anderen Felder sind für das Login selber, das Passwort und einem "eingeloggt bleiben", sofern das im AddOn aktiviert ist, zuständig.
+
+bq. com_auth_form_info|label|Bitte einloggen|Benutzer wurde ausgeloggt|Login ist fehlgeschlagen|Benutzer wurde erfolgreich eingeloggt|
+com_auth_form_login|label|Benutzername / E-Mail:
+com_auth_form_password|label|Passwort:
+com_auth_form_stayactive|auth|eingeloggt bleiben:|0
+
+h3. Logoutklasse
+
+Um eine Möglichkeit zu schaffen um sich auszuloggen, nur einen Artikel mit einem XForm-Formular anlegen und diese Klasse reinlegen. Sobald nun dieser Artikel aufgerufen wird, ist man ausgeloggt.
+
+bq. com_auth_form_logout|label|
+
+h4. Registrierung, Passwort ändern
+
+com_auth_password_hash|password_hash|password
+
+h3. Profil ändern
+
+Die Userdaten müssen zunächst "geladen" werden, bevor sie genutzt werden können. Dazu gibt es die "com_auth_load_user". Hier werden die verschiedenen Felder kommasepariert eingetragen, so dass diese vorausgefüllt bei den "normalen" Feldern wie z.B. "text" auftauchen. Um diese Daten dann im eigenen Profil speichern zu können wird die Action-Klasse "com_auth_db" verwendet. Standarteinstellung ist "update"
+
+bq. com_auth_load_user|userinfo|email,firstname,name
+[ eigener Formularcode z.B. 
+objparams|form_showformafterupdate|1
+showvalue|email|E-Mail / Login:
+text|name|Nachname:
+validate|empty|name|Bitte geben Sie Ihren Namen ein.
+]
+action|com_auth_db|
+
+h4. Passwort ändern
+
+Während das meiste normaler Formularcode ist, hilft die "com_auth_password_hash"-Klasse dabei, die Passwörter, je nach Einstellung im Community-AddOn, zu verschlüsselen oder eben nicht. In diesem Formular müssen keine Daten geladen werden, da das Passwort nicht voreingestellt sein sollte. (Deswegen fehlt die "com_auth_load_user"). Die "com_auth_password_hash"-Klasse sollte man auch bei der Registrierung verwenden. 
+
+bq. [eigener Formularcode
+password|password|Neues Passwort:
+password|password_2|Passwort wiederholen:||no_db
+validate|empty|password|Bitte geben Sie ein Passwort ein.
+validate|compare|password|password_2|Bitte geben Sie zweimal das gleiche Passwort ein
+action|showtext||Ihre Daten wurden aktualisiert. Das neue Passwort ist ab sofort aktiv.
+]
+com_auth_password_hash|password|password|
+action|com_auth_db
