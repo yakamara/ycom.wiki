@@ -45,3 +45,24 @@ action|showtext||Ihre Daten wurden aktualisiert. Das neue Passwort ist ab sofort
 ]
 com_auth_password_hash|password|password|
 action|com_auth_db
+
+h4. OptIn, Eigener Loginlink
+
+Will man einen Link anbieten über den man sich direkt einloggen kann (mit z.B. auch eigenen Kriterien), dann kann man folgende Kombination Validate Klasse "com_auth_login" verwenden
+
+Fomularbeschreibung:validate|com_auth_login|label1=request1,label2=request2|status>0|warning_message|opt:load_field1,load_field2,load_field3|[no_db] 
+
+Anwendung z.B. so. Als Bestätigungslink. In der Url übergibt man ?rex_com_activation_key=2345&email=meine@email.de
+
+bq. hidden|status|1
+objparams|submit_btn_show|0
+objparams|send|1
+validate|com_auth_login|activation_key=rex_com_activation_key,email=rex_com_email|status=0|Zugang wurde bereits bestätigt oder ist schon fehlgeschlagen|status
+action|com_auth_db|update
+action|html|<b>Vielen Dank, Sie sind nun eingeloggt und haben Ihre E-Mail bestätigt</b>
+
+Das Formular muss als abgeschickt markiert sein (objparams|send|1), damit die validate-klassen greifen können, wie z.B. hier die com_auth_login. Diese Klasse prüft nach den Kriterien email und activation_key. Wenn diese vorhanden sind und identisch übergeben wurden und der Status des User auf 0 (=inaktiv) ist, dann wird man direkt eingeloggt (ohne weiterleitung) und man kann weitere Felder aus dem Userobjekt laden, um diese z.B. zu aktualisieren. Das passiert hier auch. status wird auf 1 gesetzt (was nur gepspeichert wird, wenn die Validierung geklappt hat). Die Action Klasse "om_auth_db" sorgt dafür, dass die Werte aus diesem Formular, in diesem Fall nur der "status" auf 1 (=aktiv) gesetzt wird.
+
+Will man nun, dass man nicht eingeloggt ist, kann sich direkt wieder ausloggen lassen, indem man an das Formular noch folgendes anhaengt:
+
+bq. action|com_auth_db|logout
